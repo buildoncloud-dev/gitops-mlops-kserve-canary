@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-ALLOWED_PERCENTS = (0, 10, 50, 100)
+ALLOWED_PERCENTS = (10, 50, 100)
 VERSION_RE = re.compile(r'(- name: MODEL_VERSION\s*\n\s*value:\s*)"[^"]*"')
 CANARY_RE = re.compile(r"(canaryTrafficPercent:\s*)(\d+)")
 

@@ -63,8 +63,7 @@ def test_rejects_manifest_without_fields():
         promotion.update_manifest_text("kind: ConfigMap\n", "1", 10)
 
 
-@pytest.mark.parametrize("percent,expected", [(0, {"canary": 0, "stable": 100}),
-                                              (10, {"canary": 10, "stable": 90}),
+@pytest.mark.parametrize("percent,expected", [(10, {"canary": 10, "stable": 90}),
                                               (50, {"canary": 50, "stable": 50}),
                                               (100, {"canary": 100, "stable": 0})])
 def test_expected_share(percent, expected):

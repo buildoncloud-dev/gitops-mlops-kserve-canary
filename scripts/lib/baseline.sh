@@ -11,5 +11,5 @@ CHALLENGER=$(bash "${ROOT}/scripts/lib/alias.sh" challenger)
 bash "${ROOT}/scripts/lib/alias.sh" set Production "${STABLE}"
 bash "${ROOT}/scripts/lib/alias.sh" set Staging "${CHALLENGER}"
 
-bash "${ROOT}/scripts/promote.sh" --percent 0 --version "${STABLE}" --keep-aliases --quiet
-log "baseline: stable=v${STABLE} (Production)  challenger=v${CHALLENGER} (Staging)  canary=0%"
+bash "${ROOT}/scripts/promote.sh" --percent 100 --version "${STABLE}" --keep-aliases --quiet
+log "baseline: stable=v${STABLE} (Production)  challenger=v${CHALLENGER} (Staging)  canary=off"

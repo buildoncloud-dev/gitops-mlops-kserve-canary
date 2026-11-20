@@ -50,7 +50,7 @@ def test_inferenceservice_resources_are_bounded():
 
 def test_canary_percent_is_a_known_stage():
     isvc = next(documents(ROOT / "gitops/apps/churn-inference/inferenceservice.yaml"))
-    assert isvc["spec"]["predictor"]["canaryTrafficPercent"] in (0, 10, 50, 100)
+    assert isvc["spec"]["predictor"]["canaryTrafficPercent"] in (10, 50, 100)
 
 
 def test_argocd_application_points_at_the_app_path():
