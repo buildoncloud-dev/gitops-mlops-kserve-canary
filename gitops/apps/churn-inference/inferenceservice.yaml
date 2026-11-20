@@ -15,7 +15,7 @@ spec:
   predictor:
     # POC rule: never pay the scale-from-zero penalty during a verification run.
     minReplicas: 1
-    canaryTrafficPercent: 100
+    canaryTrafficPercent: 10
     containers:
       - name: kserve-container
         image: localhost:5001/churn/churn-predictor:1.0.2
@@ -28,7 +28,7 @@ spec:
             value: churn-classifier
           # Rewritten by scripts/promote.sh from the MLflow alias. Do not edit by hand.
           - name: MODEL_VERSION
-            value: "3"
+            value: "4"
           - name: MLFLOW_TRACKING_URI
             value: http://mlflow.model-registry.svc.cluster.local:5000
           - name: FEATURE_SERVICE_URL
