@@ -5,7 +5,8 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 TIMINGS="${STATE_DIR}/timings.tsv"
-touch "${TIMINGS}"
+# Fresh per run: the timing table describes this bring-up, not the history of all runs.
+: > "${TIMINGS}"
 record() { printf '%s\t%s\n' "$1" "$2" >> "${TIMINGS}"; }
 
 stack_healthy() {

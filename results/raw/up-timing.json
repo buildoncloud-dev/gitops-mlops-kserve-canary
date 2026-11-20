@@ -1,0 +1,161 @@
+{
+  "total_seconds": 136,
+  "phases": [
+    {
+      "phase": "fetch-manifests",
+      "seconds": 61,
+      "budget_seconds": 30,
+      "over_budget": true
+    },
+    {
+      "phase": "kind-create",
+      "seconds": 73,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "prepull-images",
+      "seconds": 0,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "kind-load-images",
+      "seconds": 0,
+      "budget_seconds": 180,
+      "over_budget": false
+    },
+    {
+      "phase": "fetch-manifests",
+      "seconds": 61,
+      "budget_seconds": 30,
+      "over_budget": true
+    },
+    {
+      "phase": "kind-create",
+      "seconds": 2,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "prepull-images",
+      "seconds": 0,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "kind-load-images",
+      "seconds": 0,
+      "budget_seconds": 180,
+      "over_budget": false
+    },
+    {
+      "phase": "istio+cert-manager",
+      "seconds": 12,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "fetch-manifests",
+      "seconds": 61,
+      "budget_seconds": 30,
+      "over_budget": true
+    },
+    {
+      "phase": "kind-create",
+      "seconds": 1,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "prepull-images",
+      "seconds": 0,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "kind-load-images",
+      "seconds": 11,
+      "budget_seconds": 180,
+      "over_budget": false
+    },
+    {
+      "phase": "fetch-manifests",
+      "seconds": 61,
+      "budget_seconds": 30,
+      "over_budget": true
+    },
+    {
+      "phase": "kind-create",
+      "seconds": 0,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "prepull-images",
+      "seconds": 0,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "kind-load-images",
+      "seconds": 7,
+      "budget_seconds": 180,
+      "over_budget": false
+    },
+    {
+      "phase": "istio+cert-manager",
+      "seconds": 8,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "knative-serving+net-istio",
+      "seconds": 5,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "kserve",
+      "seconds": 202,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "compose",
+      "seconds": 0,
+      "budget_seconds": 120,
+      "over_budget": false
+    },
+    {
+      "phase": "venv",
+      "seconds": 1,
+      "budget_seconds": 90,
+      "over_budget": false
+    },
+    {
+      "phase": "cluster+seed",
+      "seconds": 94,
+      "budget_seconds": 600,
+      "over_budget": false
+    },
+    {
+      "phase": "images",
+      "seconds": 11,
+      "budget_seconds": 240,
+      "over_budget": false
+    },
+    {
+      "phase": "gitops-bootstrap",
+      "seconds": 25,
+      "budget_seconds": 60,
+      "over_budget": false
+    },
+    {
+      "phase": "deploy",
+      "seconds": 5,
+      "budget_seconds": 240,
+      "over_budget": false
+    }
+  ]
+}
