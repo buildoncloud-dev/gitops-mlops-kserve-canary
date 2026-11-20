@@ -1,0 +1,15 @@
+{
+  "samples": 300,
+  "tolerance_pp": 6.0,
+  "expectations": [
+    {
+      "version": "4",
+      "expected_pct": 100.0,
+      "actual_pct": 100.0,
+      "count": 300,
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-100.csv"
+}

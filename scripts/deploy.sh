@@ -60,11 +60,11 @@ poll 180 3 "workloads available" bash -c \
   "kubectl --context kind-${KIND_CLUSTER} -n ${APP_NAMESPACE} get deploy churn-feature-service churn-router churn-shadow -o jsonpath='{range .items[*]}{.status.availableReplicas}{\"\\n\"}{end}' | grep -c '^1$' | grep -q 3" \
   || die "app deployments not available"
 
-isvc_url=$("${KCTX[@]}" -n "${APP_NAMESPACE}" get inferenceservice churn-predictor -o jsonpath='{.status.url}')
-router_host=$("${KCTX[@]}" -n "${APP_NAMESPACE}" get deploy churn-router -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="PRIMARY_HOST")].value}')
-log "deploy: KServe URL = ${isvc_url}"
-if [[ "${isvc_url}" != "http://${router_host}" ]]; then
-  warn "router PRIMARY_HOST (${router_host}) does not match KServe status URL (${isvc_url}) - update gitops/apps/churn-inference/app.yaml"
+ksvc_host=$(kctx -n "${APP_NAMESPACE}" get ksvc churn-predictor-predictor -o jsonpath='{.metadata.name}.{.metadata.namespace}.svc.cluster.local' 2>/dev/null || true)
+router_host=$(kctx -n "${APP_NAMESPACE}" get deploy churn-router -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="PRIMARY_HOST")].value}')
+log "deploy: KServe cluster-local host = ${ksvc_host:-unknown}"
+if [[ -n "${ksvc_host}" && "${ksvc_host}" != "${router_host}" ]]; then
+  warn "router PRIMARY_HOST (${router_host}) does not match the ksvc host (${ksvc_host}) - update gitops/apps/churn-inference/app.yaml"
 fi
 
 log "deploy: ready (GitOps owns ${APP_NAMESPACE}; ArgoCD revision $(kctx -n argocd get application churn-serving -o jsonpath='{.status.sync.revision}' | cut -c1-8))"

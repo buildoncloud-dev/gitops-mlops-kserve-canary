@@ -1,0 +1,14 @@
+{
+  "scenario": "baseline",
+  "expected": "InferenceService pinned to the stable version, no canary split",
+  "actual": "MODEL_VERSION=3, canaryTrafficPercent=100",
+  "status": "PASS",
+  "started_at": "2026-11-20T17:54:32Z",
+  "ended_at": "2026-11-20T17:54:46+00:00",
+  "duration_s": 14.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/baseline-20261120T175432Z.log",
+  "details": {
+    "model_version": "3",
+    "canary_percent": 100
+  }
+}

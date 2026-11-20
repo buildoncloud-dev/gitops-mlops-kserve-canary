@@ -17,7 +17,7 @@ csv="${METRICS_DIR}/traffic-shadow.csv"
 json="${RAW_DIR}/traffic-shadow.json"
 "${PY}" "${ROOT}/src/loadgen/loadgen.py" \
   --url "http://localhost:${INGRESS_NODE_PORT}" \
-  --host "churn-predictor.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
+  --host "router.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
   --requests "${REQUESTS}" --concurrency 6 --customers 400 \
   --out "${csv}" --json-out "${json}" --label "shadow" \
   > "${LOG_DIR}/traffic-shadow.log" 2>&1 || warn "loadgen reported non-zero"

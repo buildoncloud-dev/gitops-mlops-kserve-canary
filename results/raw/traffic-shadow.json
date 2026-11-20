@@ -1,0 +1,28 @@
+{
+  "label": "shadow",
+  "url": "http://localhost:30080",
+  "host": "router.ml-serving.example.com",
+  "requests": 200,
+  "ok": 200,
+  "errors": 0,
+  "error_rate": 0.0,
+  "wall_seconds": 2.42,
+  "rps": 82.79,
+  "latency_ms": {
+    "mean": 71.52,
+    "p50": 68.22,
+    "p95": 98.44,
+    "p99": 133.94,
+    "max": 145.63
+  },
+  "by_version": {
+    "4": 200
+  },
+  "share_by_version": {
+    "4": 1.0
+  },
+  "by_revision": {
+    "churn-predictor-predictor-00006": 200
+  },
+  "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-shadow.csv"
+}

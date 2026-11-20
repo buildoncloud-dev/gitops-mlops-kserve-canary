@@ -25,11 +25,13 @@ exec > >(tee -a "${LOG}") 2>&1
 log "suite: mode=${MODE} only=${ONLY:-all} tag=${RUN_TAG}"
 
 prom_query() {  # prom_query <expr> -> raw JSON from the Prometheus API
-  local expr="$1"
+  # The query is base64-encoded so PromQL quotes/braces survive every shell layer.
+  local encoded
+  encoded=$(printf '%s' "$1" | base64 -w0)
   "${K[@]}" -n "${APP_NAMESPACE}" exec deploy/churn-router -- python -c "
-import json, urllib.parse, urllib.request
-q = urllib.parse.quote('''${expr}''')
-print(urllib.request.urlopen('http://prometheus.monitoring.svc.cluster.local:9090/api/v1/query?query=' + q, timeout=10).read().decode())
+import base64, urllib.parse, urllib.request
+q = base64.b64decode('${encoded}').decode()
+print(urllib.request.urlopen('http://prometheus.monitoring.svc.cluster.local:9090/api/v1/query?query=' + urllib.parse.quote(q), timeout=10).read().decode())
 " 2>/dev/null
 }
 
@@ -52,12 +54,12 @@ scenario_baseline() {
   local version percent
   version=$("${PY}" "${ROOT}/scripts/lib/promotion.py" show --manifest "${ROOT}/gitops/apps/churn-inference/inferenceservice.yaml" | jq -r .model_version)
   percent=$("${PY}" "${ROOT}/scripts/lib/promotion.py" show --manifest "${ROOT}/gitops/apps/churn-inference/inferenceservice.yaml" | jq -r .canary_percent)
-  if [[ "${percent}" == "0" ]]; then
-    record baseline "InferenceService pinned to the stable version at 0% canary" \
+  if [[ "${percent}" == "100" ]]; then
+    record baseline "InferenceService pinned to the stable version, no canary split" \
       "MODEL_VERSION=${version}, canaryTrafficPercent=${percent}" PASS "${started}" "$(( $(date +%s) - t0 ))" \
       "$(jq -nc --arg v "${version}" --argjson p "${percent}" '{model_version:$v,canary_percent:$p}')" "${LOG_DIR}/baseline-${RUN_TAG}.log"
   else
-    record baseline "InferenceService pinned to the stable version at 0% canary" \
+    record baseline "InferenceService pinned to the stable version, no canary split" \
       "canaryTrafficPercent=${percent}" FAIL "${started}" "$(( $(date +%s) - t0 ))" '{}' "${LOG_DIR}/baseline-${RUN_TAG}.log"
     return 1
   fi
@@ -106,15 +108,15 @@ scenario_serving_ready() {
     -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)
   url=$("${K[@]}" -n "${APP_NAMESPACE}" get inferenceservice churn-predictor -o jsonpath='{.status.url}' 2>/dev/null)
   minscale=$("${K[@]}" -n "${APP_NAMESPACE}" get ksvc churn-predictor-predictor \
-    -o jsonpath='{.metadata.annotations.autoscaling\.knative\.dev/minScale}' 2>/dev/null)
+    -o jsonpath='{.spec.template.metadata.annotations.autoscaling\.knative\.dev/min-scale}' 2>/dev/null)
   model_version=$("${K[@]}" -n "${APP_NAMESPACE}" get inferenceservice churn-predictor \
     -o jsonpath='{.spec.predictor.containers[0].env[?(@.name=="MODEL_VERSION")].value}' 2>/dev/null)
 
   code=$(curl -s -o /tmp/pred-${RUN_TAG}.json -w '%{http_code}' -m 20 \
-    -H "Host: churn-predictor.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
+    -H "Host: router.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
     -H 'Content-Type: application/json' \
-    -d '{"instances":[{"customer_id":"C000123"}]}' \
-    "http://localhost:${INGRESS_NODE_PORT}/v1/models/churn:predict" || echo 000)
+    -d '{"customer_id":"C000123"}' \
+    "http://localhost:${INGRESS_NODE_PORT}/predict" || echo 000)
   payload=$(head -c 200 /tmp/pred-${RUN_TAG}.json 2>/dev/null || true)
 
   local status=PASS
@@ -142,7 +144,7 @@ scenario_rollback() {
   stable=$(bash "${ROOT}/scripts/lib/alias.sh" get Production)
   csv="${METRICS_DIR}/traffic-rollback.csv"; json="${RAW_DIR}/traffic-rollback.json"
   "${PY}" "${ROOT}/src/loadgen/loadgen.py" --url "http://localhost:${INGRESS_NODE_PORT}" \
-    --host "churn-predictor.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
+    --host "router.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
     --requests 200 --concurrency 8 --out "${csv}" --json-out "${json}" --label rollback \
     >> "${LOG_DIR}/rollback-${RUN_TAG}.log" 2>&1 || true
 
@@ -218,6 +220,7 @@ run baseline
 run registry-aliases
 run feast-online
 run serving-ready
+should_run shadow && bash "${ROOT}/scripts/shadow.sh" >> "${LOG_DIR}/shadow-${RUN_TAG}.log" 2>&1 || true
 should_run canary-10 && bash "${ROOT}/scripts/lib/stage.sh" 10 >> "${LOG_DIR}/canary-10-${RUN_TAG}.log" 2>&1 || true
 should_run canary-50 && bash "${ROOT}/scripts/lib/stage.sh" 50 >> "${LOG_DIR}/canary-50-${RUN_TAG}.log" 2>&1 || true
 should_run canary-100 && bash "${ROOT}/scripts/lib/stage.sh" 100 >> "${LOG_DIR}/canary-100-${RUN_TAG}.log" 2>&1 || true

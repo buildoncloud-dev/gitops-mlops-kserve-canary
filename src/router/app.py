@@ -186,6 +186,7 @@ def shadow_summary() -> dict:
     with _lock:
         entries = list(_window)
         totals = dict(_totals)
+        window_agree = sum(1 for entry in entries if entry["agree"])
     if not entries:
         return {"comparisons": 0, "note": "no shadow comparisons yet"}
     deltas = sorted(entry["abs_delta"] for entry in entries)
@@ -193,7 +194,8 @@ def shadow_summary() -> dict:
         "window_size": len(entries),
         "window_limit": WINDOW,
         "totals": totals,
-        "agreement": round(totals["agree"] / totals["compared"], 4) if totals["compared"] else None,
+        "agreement": round(window_agree / len(entries), 4),
+        "agreement_cumulative": round(totals["agree"] / totals["compared"], 4) if totals["compared"] else None,
         "mean_abs_delta": round(statistics.fmean(deltas), 6),
         "p95_abs_delta": deltas[min(len(deltas) - 1, int(round(0.95 * (len(deltas) - 1))))],
         "max_abs_delta": deltas[-1],

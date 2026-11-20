@@ -21,7 +21,7 @@ csv="${METRICS_DIR}/traffic-canary-${PCT}.csv"
 json="${RAW_DIR}/traffic-canary-${PCT}.json"
 "${PY}" "${ROOT}/src/loadgen/loadgen.py" \
   --url "http://localhost:${INGRESS_NODE_PORT}" \
-  --host "churn-predictor.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
+  --host "router.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
   --requests "${REQUESTS}" --concurrency 8 --customers 400 \
   --out "${csv}" --json-out "${json}" --label "canary-${PCT}" \
   > "${LOG_DIR}/traffic-canary-${PCT}.log" 2>&1 \

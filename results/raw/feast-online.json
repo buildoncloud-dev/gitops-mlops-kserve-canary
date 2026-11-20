@@ -1,0 +1,23 @@
+{
+  "scenario": "feast-online",
+  "expected": "50 entities: online (Redis) == offline (parquet)",
+  "actual": "{\"checked\":50,\"mismatches\":0,\"p95_ms\":4.777}",
+  "status": "PASS",
+  "started_at": "2026-11-20T17:54:47Z",
+  "ended_at": "2026-11-20T17:55:05+00:00",
+  "duration_s": 18.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/feast-online-20261120T175432Z.log",
+  "details": {
+    "checked_entities": 50,
+    "mismatches": 0,
+    "max_abs_delta": 0.0,
+    "lookup_ms": {
+      "mean": 2.089,
+      "p95": 4.777,
+      "max": 8.775
+    },
+    "consistent": true,
+    "sample_mismatches": [],
+    "offline_parquet": "/home/purplesir/work/gitops-mlops-kserve-canary/src/feature_repo/data/churn_features.parquet"
+  }
+}

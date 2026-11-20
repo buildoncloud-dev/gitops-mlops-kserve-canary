@@ -1,0 +1,73 @@
+{
+  "scenario": "shadow",
+  "expected": ">=95% of requests mirrored; agreement >= 0.80; PSI < 0.25",
+  "actual": "2004 compared, agreement=0.8857, psi=0.0, p95|dp|=0.0",
+  "status": "PASS",
+  "started_at": "2026-11-20T17:55:51Z",
+  "ended_at": "2026-11-20T17:55:57+00:00",
+  "duration_s": 5.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-shadow.log",
+  "details": {
+    "shadow": {
+      "window_size": 200,
+      "window_limit": 200,
+      "totals": {
+        "mirrored": 2004,
+        "failed": 0,
+        "agree": 1775,
+        "compared": 2004
+      },
+      "agreement": 0.8857,
+      "mean_abs_delta": 0,
+      "p95_abs_delta": 0,
+      "max_abs_delta": 0,
+      "psi": 0,
+      "primary_versions": [
+        "4"
+      ],
+      "shadow_versions": [
+        "4"
+      ],
+      "last": {
+        "ts": "2026-11-20T17:55:55.462+00:00",
+        "customer_id": "C000036",
+        "primary_version": "4",
+        "shadow_version": "4",
+        "primary_probability": 0.731275,
+        "shadow_probability": 0.731275,
+        "abs_delta": 0,
+        "primary_label": 1,
+        "shadow_label": 1,
+        "agree": true
+      }
+    },
+    "traffic": {
+      "label": "shadow",
+      "url": "http://localhost:30080",
+      "host": "router.ml-serving.example.com",
+      "requests": 200,
+      "ok": 200,
+      "errors": 0,
+      "error_rate": 0,
+      "wall_seconds": 2.42,
+      "rps": 82.79,
+      "latency_ms": {
+        "mean": 71.52,
+        "p50": 68.22,
+        "p95": 98.44,
+        "p99": 133.94,
+        "max": 145.63
+      },
+      "by_version": {
+        "4": 200
+      },
+      "share_by_version": {
+        "4": 1
+      },
+      "by_revision": {
+        "churn-predictor-predictor-00006": 200
+      },
+      "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-shadow.csv"
+    }
+  }
+}

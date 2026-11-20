@@ -51,6 +51,9 @@ fi
   --version "${VERSION}" --percent "${PERCENT}" --dry-run >/dev/null 2>&1 \
   || die "manifest rewrite rejected (version=${VERSION} percent=${PERCENT})"
 
+# Write the two changed lines (what Git, ArgoCD and reviewers then see).
+"${PY}" "${ROOT}/scripts/lib/promotion.py" set --manifest "${MANIFEST}" \
+  --version "${VERSION}" --percent "${PERCENT}" >/dev/null
 before=$("${PY}" "${ROOT}/scripts/lib/promotion.py" show --manifest "${MANIFEST}")
 
 # --- 2. commit + push (this is the actual promotion artefact) --------------

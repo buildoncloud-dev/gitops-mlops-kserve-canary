@@ -1,0 +1,31 @@
+{
+  "label": "canary-10",
+  "url": "http://localhost:30080",
+  "host": "router.ml-serving.example.com",
+  "requests": 300,
+  "ok": 300,
+  "errors": 0,
+  "error_rate": 0.0,
+  "wall_seconds": 2.88,
+  "rps": 104.19,
+  "latency_ms": {
+    "mean": 75.65,
+    "p50": 77.3,
+    "p95": 95.67,
+    "p99": 106.73,
+    "max": 133.44
+  },
+  "by_version": {
+    "4": 20,
+    "3": 280
+  },
+  "share_by_version": {
+    "4": 0.0667,
+    "3": 0.9333
+  },
+  "by_revision": {
+    "churn-predictor-predictor-00006": 20,
+    "churn-predictor-predictor-00005": 280
+  },
+  "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-10.csv"
+}
