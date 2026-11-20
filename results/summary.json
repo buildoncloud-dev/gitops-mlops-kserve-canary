@@ -1,0 +1,619 @@
+{
+  "generated_at": "2026-11-20T18:25:44+00:00",
+  "run_date": "2026-11-20",
+  "host": {
+    "hostname": "DESKTOP-OU1GD19",
+    "platform": "Linux 5.15.153.1-microsoft-standard-WSL2",
+    "python": "3.10.12",
+    "cpu_count": 20,
+    "memory_gib": 31.2
+  },
+  "tools": {
+    "docker": "29.9.3",
+    "kind": "kind v0.24.0 go1.22.6 linux/amd64",
+    "kubectl": "clientVersion:",
+    "helm": "v3.16.4+g7877b45",
+    "istio": "1.21.3",
+    "knative": "1.13.1",
+    "kserve": "0.13.0"
+  },
+  "version_matrix": {
+    "kubernetes": "1.29.8",
+    "istio": "1.21.3",
+    "knative": "1.13.1",
+    "kserve": "0.13.0",
+    "cert_manager": "1.14.5",
+    "argocd": "2.12.3"
+  },
+  "scenarios": [
+    {
+      "scenario": "baseline",
+      "expected": "InferenceService pinned to the stable version, no canary split",
+      "actual": "MODEL_VERSION=3, canaryTrafficPercent=100",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:23:54Z",
+      "ended_at": "2026-11-20T18:23:59+00:00",
+      "duration_s": 5.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/baseline-20261120T182354Z.log",
+      "details": {
+        "model_version": "3",
+        "canary_percent": 100
+      }
+    },
+    {
+      "scenario": "registry-aliases",
+      "expected": "MLflow model with Production and Staging aliases on distinct versions",
+      "actual": "versions=[4] Production=v3 Staging=v4",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:23:59Z",
+      "ended_at": "2026-11-20T18:24:00+00:00",
+      "duration_s": 1.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/registry-aliases-20261120T182354Z.log",
+      "details": {
+        "production": "3",
+        "staging": "4",
+        "versions": "4"
+      }
+    },
+    {
+      "scenario": "feast-online",
+      "expected": "50 entities: online (Redis) == offline (parquet)",
+      "actual": "{\"checked\":50,\"mismatches\":0,\"p95_ms\":2.743}",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:00Z",
+      "ended_at": "2026-11-20T18:24:16+00:00",
+      "duration_s": 16.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/feast-online-20261120T182354Z.log",
+      "details": {
+        "checked_entities": 50,
+        "mismatches": 0,
+        "max_abs_delta": 0.0,
+        "lookup_ms": {
+          "mean": 2.001,
+          "p95": 2.743,
+          "max": 12.753
+        },
+        "consistent": true,
+        "sample_mismatches": [],
+        "offline_parquet": "/home/purplesir/work/gitops-mlops-kserve-canary/src/feature_repo/data/churn_features.parquet"
+      }
+    },
+    {
+      "scenario": "serving-ready",
+      "expected": "InferenceService Ready, minScale=1, 1 prediction for C000123",
+      "actual": "ready=True url=http://churn-predictor.ml-serving.svc.cluster.local minScale=1 model=v3 http=200 body={\"prediction\":{\"customer_id\":\"C000123\",\"churn_probability\":0.278489,\"churn\":0,\"model_version\":\"3\"},\"model_version\":\"3\",\"",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:16Z",
+      "ended_at": "2026-11-20T18:24:17+00:00",
+      "duration_s": 1.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/serving-ready-20261120T182354Z.log",
+      "details": {
+        "ready": "True",
+        "url": "http://churn-predictor.ml-serving.svc.cluster.local",
+        "min_scale": "1",
+        "model_version": "3",
+        "http_code": "200"
+      }
+    },
+    {
+      "scenario": "canary-10",
+      "expected": "10% v4 / 90% v3 (+/-6pp)",
+      "actual": "v4=8.33% v3=91.67% over 300 requests",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:30Z",
+      "ended_at": "2026-11-20T18:24:49+00:00",
+      "duration_s": 19.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-10.log",
+      "details": {
+        "stage_percent": 10,
+        "stable_version": "3",
+        "challenger_version": "4",
+        "traffic": {
+          "label": "canary-10",
+          "url": "http://localhost:30080",
+          "host": "router.ml-serving.example.com",
+          "requests": 300,
+          "ok": 300,
+          "errors": 0,
+          "error_rate": 0,
+          "wall_seconds": 3.37,
+          "rps": 88.97,
+          "latency_ms": {
+            "mean": 89.02,
+            "p50": 89.14,
+            "p95": 117.91,
+            "p99": 140.85,
+            "max": 171.68
+          },
+          "by_version": {
+            "3": 275,
+            "4": 25
+          },
+          "share_by_version": {
+            "3": 0.9167,
+            "4": 0.0833
+          },
+          "by_revision": {
+            "churn-predictor-predictor-00018": 275,
+            "churn-predictor-predictor-00019": 25
+          },
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-10.csv"
+        },
+        "split": {
+          "samples": 300,
+          "tolerance_pp": 6,
+          "expectations": [
+            {
+              "version": "4",
+              "expected_pct": 10,
+              "actual_pct": 8.33,
+              "count": 25,
+              "pass": true
+            },
+            {
+              "version": "3",
+              "expected_pct": 90,
+              "actual_pct": 91.67,
+              "count": 275,
+              "pass": true
+            }
+          ],
+          "pass": true,
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-10.csv"
+        }
+      }
+    },
+    {
+      "scenario": "canary-50",
+      "expected": "50% v4 / 50% v3 (+/-6pp)",
+      "actual": "v4=47.0% v3=53.0% over 300 requests",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:49Z",
+      "ended_at": "2026-11-20T18:25:01+00:00",
+      "duration_s": 12.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-50.log",
+      "details": {
+        "stage_percent": 50,
+        "stable_version": "3",
+        "challenger_version": "4",
+        "traffic": {
+          "label": "canary-50",
+          "url": "http://localhost:30080",
+          "host": "router.ml-serving.example.com",
+          "requests": 300,
+          "ok": 300,
+          "errors": 0,
+          "error_rate": 0,
+          "wall_seconds": 3.34,
+          "rps": 89.77,
+          "latency_ms": {
+            "mean": 88.27,
+            "p50": 88.54,
+            "p95": 120.2,
+            "p99": 126.62,
+            "max": 172.67
+          },
+          "by_version": {
+            "3": 159,
+            "4": 141
+          },
+          "share_by_version": {
+            "3": 0.53,
+            "4": 0.47
+          },
+          "by_revision": {
+            "churn-predictor-predictor-00018": 159,
+            "churn-predictor-predictor-00019": 141
+          },
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-50.csv"
+        },
+        "split": {
+          "samples": 300,
+          "tolerance_pp": 6,
+          "expectations": [
+            {
+              "version": "4",
+              "expected_pct": 50,
+              "actual_pct": 47,
+              "count": 141,
+              "pass": true
+            },
+            {
+              "version": "3",
+              "expected_pct": 50,
+              "actual_pct": 53,
+              "count": 159,
+              "pass": true
+            }
+          ],
+          "pass": true,
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-50.csv"
+        }
+      }
+    },
+    {
+      "scenario": "canary-100",
+      "expected": "100% v4",
+      "actual": "v4=100.0% over 300 requests",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:25:01Z",
+      "ended_at": "2026-11-20T18:25:12+00:00",
+      "duration_s": 11.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-100.log",
+      "details": {
+        "stage_percent": 100,
+        "stable_version": "3",
+        "challenger_version": "4",
+        "traffic": {
+          "label": "canary-100",
+          "url": "http://localhost:30080",
+          "host": "router.ml-serving.example.com",
+          "requests": 300,
+          "ok": 300,
+          "errors": 0,
+          "error_rate": 0,
+          "wall_seconds": 3.46,
+          "rps": 86.77,
+          "latency_ms": {
+            "mean": 91.32,
+            "p50": 89.91,
+            "p95": 120.37,
+            "p99": 130.75,
+            "max": 136.81
+          },
+          "by_version": {
+            "4": 300
+          },
+          "share_by_version": {
+            "4": 1
+          },
+          "by_revision": {
+            "churn-predictor-predictor-00019": 300
+          },
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-100.csv"
+        },
+        "split": {
+          "samples": 300,
+          "tolerance_pp": 6,
+          "expectations": [
+            {
+              "version": "4",
+              "expected_pct": 100,
+              "actual_pct": 100,
+              "count": 300,
+              "pass": true
+            }
+          ],
+          "pass": true,
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-100.csv"
+        }
+      }
+    },
+    {
+      "scenario": "shadow",
+      "expected": ">=95% of requests mirrored; label agreement >= 0.80; PSI recorded",
+      "actual": "200 compared, agreement=0.815, psi=0.454654, p95|dp|=0.400263",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:18Z",
+      "ended_at": "2026-11-20T18:24:30+00:00",
+      "duration_s": 12.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-shadow.log",
+      "details": {
+        "shadow": {
+          "window_size": 200,
+          "window_limit": 200,
+          "totals": {
+            "mirrored": 200,
+            "failed": 0,
+            "agree": 163,
+            "compared": 200
+          },
+          "agreement": 0.815,
+          "agreement_cumulative": 0.815,
+          "mean_abs_delta": 0.158599,
+          "p95_abs_delta": 0.400263,
+          "max_abs_delta": 0.618456,
+          "psi": 0.454654,
+          "primary_versions": [
+            "3"
+          ],
+          "shadow_versions": [
+            "4"
+          ],
+          "last": {
+            "ts": "2026-11-20T18:24:28.986+00:00",
+            "customer_id": "C000036",
+            "primary_version": "3",
+            "shadow_version": "4",
+            "primary_probability": 0.572757,
+            "shadow_probability": 0.731275,
+            "abs_delta": 0.158518,
+            "primary_label": 1,
+            "shadow_label": 1,
+            "agree": true
+          }
+        },
+        "traffic": {
+          "label": "shadow",
+          "url": "http://localhost:30080",
+          "host": "router.ml-serving.example.com",
+          "requests": 200,
+          "ok": 200,
+          "errors": 0,
+          "error_rate": 0,
+          "wall_seconds": 2.76,
+          "rps": 72.34,
+          "latency_ms": {
+            "mean": 82.33,
+            "p50": 80.79,
+            "p95": 110.69,
+            "p99": 122.01,
+            "max": 135.29
+          },
+          "by_version": {
+            "3": 200
+          },
+          "share_by_version": {
+            "3": 1
+          },
+          "by_revision": {
+            "churn-predictor-predictor-00018": 200
+          },
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-shadow.csv"
+        }
+      }
+    },
+    {
+      "scenario": "rollback",
+      "expected": "all traffic back on v3 after git revert",
+      "actual": "{\"expectations\":[{\"version\":\"3\",\"actual_pct\":100}],\"pass\":true}",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:25:12Z",
+      "ended_at": "2026-11-20T18:25:29+00:00",
+      "duration_s": 17.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/rollback-20261120T182354Z.log",
+      "details": {
+        "model_version": "3",
+        "split": {
+          "samples": 200,
+          "tolerance_pp": 0.5,
+          "expectations": [
+            {
+              "version": "3",
+              "expected_pct": 100,
+              "actual_pct": 100,
+              "count": 200,
+              "pass": true
+            }
+          ],
+          "pass": true,
+          "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-rollback.csv"
+        }
+      }
+    },
+    {
+      "scenario": "metrics",
+      "expected": "Prometheus returns latency p95, error ratio, agreement and per-version traffic",
+      "actual": "p95=0.091507s error_ratio=0 agreement=0.87029 (raw: results/metrics/prometheus-queries.txt)",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:25:29Z",
+      "ended_at": "2026-11-20T18:25:39+00:00",
+      "duration_s": 10.0,
+      "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/metrics-20261120T182354Z.log",
+      "details": {
+        "latency_p95": 0.091507,
+        "error_ratio": 0.0,
+        "agreement": 0.87029,
+        "traffic_samples": 2,
+        "traffic_values": [
+          954.783,
+          484.988
+        ],
+        "shadow_requests": 1441.043,
+        "queries": 5
+      }
+    },
+    {
+      "scenario": "promotion-10",
+      "expected": "InferenceService v4 at 10% canary (Git -> ArgoCD -> KServe)",
+      "actual": "git da3faa86 synced in 9s; revision ready in 1s; traffic: churn-predictor-predictor-00019=10% churn-predictor-predictor-00018=90% ",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:32Z",
+      "ended_at": "2026-11-20T18:24:44+00:00",
+      "duration_s": 12.0,
+      "log": "",
+      "details": {
+        "model_version": "4",
+        "canary_percent": 10,
+        "commit": "da3faa86cd1102bf16e61f8f3690af5e197dfdc8",
+        "push_seconds": 2,
+        "argocd_sync_seconds": 9,
+        "revision_ready_seconds": 1,
+        "manifest_before": "{\"model_version\": \"4\", \"canary_percent\": 10}",
+        "knative_traffic": "churn-predictor-predictor-00019=10% churn-predictor-predictor-00018=90% "
+      }
+    },
+    {
+      "scenario": "promotion-100",
+      "expected": "InferenceService v3 at 100% canary (Git -> ArgoCD -> KServe)",
+      "actual": "git 65ab6e5b synced in 9s; revision ready in 1s; traffic: churn-predictor-predictor-00020=100% ",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:25:13Z",
+      "ended_at": "2026-11-20T18:25:25+00:00",
+      "duration_s": 12.0,
+      "log": "",
+      "details": {
+        "model_version": "3",
+        "canary_percent": 100,
+        "commit": "65ab6e5b8dba15cb31254aee0a6da37733ec690f",
+        "push_seconds": 2,
+        "argocd_sync_seconds": 9,
+        "revision_ready_seconds": 1,
+        "manifest_before": "{\"model_version\": \"3\", \"canary_percent\": 100}",
+        "knative_traffic": "churn-predictor-predictor-00020=100% "
+      }
+    },
+    {
+      "scenario": "promotion-50",
+      "expected": "InferenceService v4 at 50% canary (Git -> ArgoCD -> KServe)",
+      "actual": "git 10e7d55a synced in 4s; revision ready in 0s; traffic: churn-predictor-predictor-00019=50% churn-predictor-predictor-00018=50% ",
+      "status": "PASS",
+      "started_at": "2026-11-20T18:24:50Z",
+      "ended_at": "2026-11-20T18:24:56+00:00",
+      "duration_s": 6.0,
+      "log": "",
+      "details": {
+        "model_version": "4",
+        "canary_percent": 50,
+        "commit": "10e7d55a256a32990c1aa1919f3975e049e63272",
+        "push_seconds": 2,
+        "argocd_sync_seconds": 4,
+        "revision_ready_seconds": 0,
+        "manifest_before": "{\"model_version\": \"4\", \"canary_percent\": 50}",
+        "knative_traffic": "churn-predictor-predictor-00019=50% churn-predictor-predictor-00018=50% "
+      }
+    }
+  ],
+  "totals": {
+    "pass": 13,
+    "fail": 0,
+    "skip": 0,
+    "count": 13
+  },
+  "up_timing": {
+    "phases": [],
+    "total_seconds": 0
+  },
+  "training": {
+    "generated_at": "2026-11-20T17:05:10+00:00",
+    "dataset": {
+      "path": "src/feature_repo/data/churn_features.parquet",
+      "rows": 1000,
+      "features": 12,
+      "churn_rate": 0.309,
+      "sha256": "90d35a46a32723eb1d4d8aad47c56277f36c411e6aa67f31d8184fa33f59a7ce"
+    },
+    "versions": [
+      {
+        "version_tag": "v1",
+        "feature_set": [
+          "tenure_months",
+          "monthly_charges",
+          "total_charges",
+          "num_support_tickets",
+          "avg_monthly_usage_gb",
+          "contract_type",
+          "payment_method_risk",
+          "days_since_last_login"
+        ],
+        "metrics": {
+          "roc_auc": 0.6647,
+          "accuracy": 0.675,
+          "f1": 0.2353,
+          "precision": 0.4348,
+          "recall": 0.1613,
+          "features": 8
+        },
+        "version": 3,
+        "run_id": "fae64772c4714ccf93aa69ea20f8a42f",
+        "alias": "Production"
+      },
+      {
+        "version_tag": "v2",
+        "feature_set": [
+          "tenure_months",
+          "monthly_charges",
+          "total_charges",
+          "num_support_tickets",
+          "avg_monthly_usage_gb",
+          "contract_type",
+          "payment_method_risk",
+          "days_since_last_login",
+          "payment_failures_90d",
+          "avg_days_between_logins",
+          "discount_pct",
+          "support_ticket_growth"
+        ],
+        "metrics": {
+          "roc_auc": 0.7532,
+          "accuracy": 0.73,
+          "f1": 0.4375,
+          "precision": 0.6176,
+          "recall": 0.3387,
+          "features": 12
+        },
+        "version": 4,
+        "run_id": "2ea77979b5f945e6a0a03f09d9ff1177",
+        "alias": "Staging"
+      }
+    ],
+    "model_name": "churn-classifier",
+    "tracking_uri": "http://localhost:5000"
+  },
+  "feast": {
+    "checked_entities": 50,
+    "mismatches": 0,
+    "max_abs_delta": 0.0,
+    "lookup_ms": {
+      "mean": 2.001,
+      "p95": 2.743,
+      "max": 12.753
+    },
+    "consistent": true,
+    "sample_mismatches": [],
+    "offline_parquet": "/home/purplesir/work/gitops-mlops-kserve-canary/src/feature_repo/data/churn_features.parquet"
+  },
+  "shadow": {
+    "window_size": 200,
+    "window_limit": 200,
+    "totals": {
+      "mirrored": 200,
+      "failed": 0,
+      "agree": 163,
+      "compared": 200
+    },
+    "agreement": 0.815,
+    "agreement_cumulative": 0.815,
+    "mean_abs_delta": 0.158599,
+    "p95_abs_delta": 0.400263,
+    "max_abs_delta": 0.618456,
+    "psi": 0.454654,
+    "primary_versions": [
+      "3"
+    ],
+    "shadow_versions": [
+      "4"
+    ],
+    "last": {
+      "ts": "2026-11-20T18:24:28.986+00:00",
+      "customer_id": "C000036",
+      "primary_version": "3",
+      "shadow_version": "4",
+      "primary_probability": 0.572757,
+      "shadow_probability": 0.731275,
+      "abs_delta": 0.158518,
+      "primary_label": 1,
+      "shadow_label": 1,
+      "agree": true
+    }
+  },
+  "charts": [
+    "results/charts/training-quality.png",
+    "results/charts/canary-split.png",
+    "results/charts/latency-distribution.png",
+    "results/charts/shadow-drift.png",
+    "results/charts/feature-lookup.png"
+  ],
+  "diagrams": [
+    {
+      "source": "docs/diagrams/architecture.mmd",
+      "target": "results/diagrams/architecture.png",
+      "renderer": null,
+      "ok": false,
+      "error": "kroki: HTTPError"
+    }
+  ],
+  "dashboards": [
+    "results/dashboards/churn-canary.json"
+  ]
+}

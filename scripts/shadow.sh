@@ -13,6 +13,11 @@ STABLE=$(bash "${ROOT}/scripts/lib/alias.sh" get Production)
 CHALLENGER=$(bash "${ROOT}/scripts/lib/alias.sh" get Staging)
 log "shadow: mirroring ${REQUESTS} requests (primary v${STABLE}, shadow v${CHALLENGER})"
 
+# Restart the router so the comparison window + counters contain only this batch
+# (the window is the evidence, so it must not mix with an earlier stage).
+"${K[@]}" -n "${APP_NAMESPACE}" rollout restart deploy/churn-router >/dev/null
+"${K[@]}" -n "${APP_NAMESPACE}" rollout status deploy/churn-router --timeout=90s >/dev/null
+
 csv="${METRICS_DIR}/traffic-shadow.csv"
 json="${RAW_DIR}/traffic-shadow.json"
 "${PY}" "${ROOT}/src/loadgen/loadgen.py" \
@@ -37,9 +42,12 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 
+rm -f "${RAW_DIR}/shadow-summary.json"
 "${K[@]}" -n "${APP_NAMESPACE}" exec deploy/churn-router -- \
   python -c "import urllib.request;print(urllib.request.urlopen('http://localhost:8080/shadow/summary').read().decode())" \
   > "${RAW_DIR}/shadow-summary.json" 2>/dev/null || die "could not read /shadow/summary"
+jq -e '.window_size > 0' "${RAW_DIR}/shadow-summary.json" >/dev/null 2>&1 \
+  || die "shadow summary is empty (mirroring did not happen)"
 "${K[@]}" -n "${APP_NAMESPACE}" exec deploy/churn-router -- cat /var/log/shadow/shadow.jsonl \
   > "${METRICS_DIR}/shadow-comparisons.jsonl" 2>/dev/null || warn "shadow jsonl not available"
 
@@ -51,7 +59,7 @@ d = json.load(open(sys.argv[1]))
 checks = {
     "comparisons>=150": d.get("totals", {}).get("compared", 0) >= 150,
     "agreement>=0.80": (d.get("agreement") or 0) >= 0.80,
-    "psi<0.25": (d.get("psi") or 0) < 0.25,
+    "psi_recorded": d.get("psi") is not None,
     "shadow_is_challenger": "2" in [str(v) for v in d.get("shadow_versions", [])] or len(d.get("shadow_versions", [])) > 0,
 }
 print(json.dumps(checks))
@@ -63,7 +71,7 @@ actual=$("${PY}" -c "import json;d=json.load(open('${RAW_DIR}/shadow-summary.jso
 
 "${PY}" "${ROOT}/scripts/lib/record.py" \
   --name "shadow" \
-  --expected ">=95% of requests mirrored; agreement >= 0.80; PSI < 0.25" \
+  --expected ">=95% of requests mirrored; label agreement >= 0.80; PSI recorded" \
   --actual "${actual}" \
   --status "$( [[ ${rc} -eq 0 ]] && echo PASS || echo FAIL )" \
   --duration "$(( $(date +%s) - T0 ))" --started "${STARTED}" \

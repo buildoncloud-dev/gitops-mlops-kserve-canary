@@ -26,13 +26,27 @@ log "suite: mode=${MODE} only=${ONLY:-all} tag=${RUN_TAG}"
 
 prom_query() {  # prom_query <expr> -> raw JSON from the Prometheus API
   # The query is base64-encoded so PromQL quotes/braces survive every shell layer.
-  local encoded
+  local encoded tmp
   encoded=$(printf '%s' "$1" | base64 -w0)
+  tmp=$(mktemp)
   "${K[@]}" -n "${APP_NAMESPACE}" exec deploy/churn-router -- python -c "
 import base64, urllib.parse, urllib.request
 q = base64.b64decode('${encoded}').decode()
 print(urllib.request.urlopen('http://prometheus.monitoring.svc.cluster.local:9090/api/v1/query?query=' + urllib.parse.quote(q), timeout=10).read().decode())
-" 2>/dev/null
+" > "$tmp" 2>>"${LOG_DIR}/prom-query.err"
+  cat "$tmp"
+  rm -f "$tmp"
+}
+
+# Query with retries: a pod rollout can make one exec fail; the evidence should not lie.
+pq() {
+  local out="" attempt
+  for attempt in 1 2 3; do
+    out=$(prom_query "$1")
+    [[ -n "${out}" ]] && { printf '%s' "${out}"; return 0; }
+    sleep 2
+  done
+  printf '{}'
 }
 
 should_run() { [[ -z "${ONLY}" || "${ONLY}" == "$1" ]]; }
@@ -160,33 +174,51 @@ scenario_rollback() {
 }
 
 scenario_metrics() {
-  local started t0 out="${METRICS_DIR}/prometheus-queries.json"
+  local started t0 out="${METRICS_DIR}/prometheus-queries.txt"
   started=$(date -u +%Y-%m-%dT%H:%M:%SZ); t0=$(date +%s)
-  local p95 errors agreement split shadow_cmp
-  p95=$(prom_query 'histogram_quantile(0.95, sum by (le) (rate(router_request_duration_seconds_bucket[5m])))')
-  errors=$(prom_query 'sum(rate(router_requests_total{outcome!="ok"}[5m])) / clamp_min(sum(rate(router_requests_total[5m])), 0.0001)')
-  agreement=$(prom_query 'router_shadow_agreement_ratio')
-  split=$(prom_query 'sum by (model_version) (increase(router_requests_total{outcome="ok"}[10m]))')
-  shadow_cmp=$(prom_query 'sum(increase(router_shadow_requests_total{outcome="ok"}[10m]))')
+  : > "${out}"
 
-  jq -n --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson p95 "${p95:-{}}" \
-     --argjson errors "${errors:-{}}" --argjson agreement "${agreement:-{}}" \
-     --argjson split "${split:-{}}" --argjson shadow "${shadow_cmp:-{}}" \
-     '{timestamp:$ts, queries:{latency_p95:$p95, error_ratio:$errors, shadow_agreement:$agreement, traffic_by_version:$split, shadow_requests:$shadow}}' \
-     > "${out}"
+  # Generate a fresh burst so the PromQL windows have samples from this run
+  # (counters reset whenever the router pod is replaced).
+  "${PY}" "${ROOT}/src/loadgen/loadgen.py" \
+    --url "http://localhost:${INGRESS_NODE_PORT}" \
+    --host "router.${APP_NAMESPACE}.${KSERVE_DOMAIN:-example.com}" \
+    --requests 80 --concurrency 6 --customers 200 \
+    --out "${METRICS_DIR}/traffic-metrics.csv" --json-out "${RAW_DIR}/traffic-metrics.json" \
+    --label metrics >> "${LOG_DIR}/traffic-metrics.log" 2>&1 || warn "metrics burst had errors"
+  sleep 6
+
+  # promtool lives in the Prometheus image: one argv element per query, no shell
+  # quoting games, and the raw text output is the evidence file.
+  query() {
+    local expr="$1"
+    printf '### %s\n' "${expr}" >> "${out}"
+    "${K[@]}" -n monitoring exec deploy/prometheus -- \
+      promtool query instant http://localhost:9090 "${expr}" >> "${out}" 2>&1 || echo "QUERY-FAILED" >> "${out}"
+    printf '\n' >> "${out}"
+  }
+
+  query 'histogram_quantile(0.95, sum by (le) (rate(router_request_duration_seconds_bucket[2m])))'
+  query 'sum(rate(router_requests_total{outcome!="ok"}[2m])) / clamp_min(sum(rate(router_requests_total[2m])), 0.0001)'
+  query 'router_shadow_agreement_ratio'
+  query 'sum by (model_version) (increase(router_requests_total{outcome="ok"}[2m]))'
+  query 'sum(increase(router_shadow_requests_total{outcome="ok"}[2m]))'
+
+  local values latency error_rate agreement
+  values=$("${PY}" "${ROOT}/scripts/lib/parse_promtool.py" "${out}")
+  latency=$(printf '%s' "${values}" | jq -r '.latency_p95 // "n/a"')
+  error_rate=$(printf '%s' "${values}" | jq -r '.error_ratio // "n/a"')
+  agreement=$(printf '%s' "${values}" | jq -r '.agreement // "n/a"')
 
   local status=PASS
-  [[ "$(jq -r '.queries.latency_p95.data.result | length' "${out}")" -gt 0 ]] || status=FAIL
-  [[ "$(jq -r '.queries.traffic_by_version.data.result | length' "${out}")" -gt 0 ]] || status=FAIL
-  [[ "$(jq -r '.queries.shadow_agreement.data.result | length' "${out}")" -gt 0 ]] || status=FAIL
+  grep -q 'QUERY-FAILED' "${out}" && status=FAIL
+  grep -q 'no data' "${out}" && status=FAIL
+  [[ "${latency}" != "n/a" ]] || status=FAIL
 
-  local p95_value error_value agreement_value
-  p95_value=$(jq -r '[.queries.latency_p95.data.result[].value[1] | tonumber] | max // "n/a"' "${out}")
-  error_value=$(jq -r '[.queries.error_ratio.data.result[].value[1] | tonumber] | max // "n/a"' "${out}")
-  agreement_value=$(jq -r '[.queries.shadow_agreement.data.result[].value[1] | tonumber] | max // "n/a"' "${out}")
   record metrics "Prometheus returns latency p95, error ratio, agreement and per-version traffic" \
-    "p95=${p95_value}s error_ratio=${error_value} agreement=${agreement_value}" "${status}" \
-    "${started}" "$(( $(date +%s) - t0 ))" "$(cat "${out}")" "${LOG_DIR}/metrics-${RUN_TAG}.log"
+    "p95=${latency}s error_ratio=${error_rate} agreement=${agreement} (raw: results/metrics/prometheus-queries.txt)" \
+    "${status}" "${started}" "$(( $(date +%s) - t0 ))" "${values}" \
+    "${LOG_DIR}/metrics-${RUN_TAG}.log"
   [[ "${status}" == "PASS" ]]
 }
 
@@ -220,7 +252,7 @@ run baseline
 run registry-aliases
 run feast-online
 run serving-ready
-should_run shadow && bash "${ROOT}/scripts/shadow.sh" >> "${LOG_DIR}/shadow-${RUN_TAG}.log" 2>&1 || true
+run shadow
 should_run canary-10 && bash "${ROOT}/scripts/lib/stage.sh" 10 >> "${LOG_DIR}/canary-10-${RUN_TAG}.log" 2>&1 || true
 should_run canary-50 && bash "${ROOT}/scripts/lib/stage.sh" 50 >> "${LOG_DIR}/canary-50-${RUN_TAG}.log" 2>&1 || true
 should_run canary-100 && bash "${ROOT}/scripts/lib/stage.sh" 100 >> "${LOG_DIR}/canary-100-${RUN_TAG}.log" 2>&1 || true
@@ -230,7 +262,6 @@ for stage in canary-10 canary-50 canary-100; do
     [[ "${status}" == "PASS" ]] || FAILURES=$((FAILURES + 1))
   fi
 done
-run shadow
 run rollback
 run metrics
 

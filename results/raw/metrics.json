@@ -1,0 +1,22 @@
+{
+  "scenario": "metrics",
+  "expected": "Prometheus returns latency p95, error ratio, agreement and per-version traffic",
+  "actual": "p95=0.091507s error_ratio=0 agreement=0.87029 (raw: results/metrics/prometheus-queries.txt)",
+  "status": "PASS",
+  "started_at": "2026-11-20T18:25:29Z",
+  "ended_at": "2026-11-20T18:25:39+00:00",
+  "duration_s": 10.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/metrics-20261120T182354Z.log",
+  "details": {
+    "latency_p95": 0.091507,
+    "error_ratio": 0.0,
+    "agreement": 0.87029,
+    "traffic_samples": 2,
+    "traffic_values": [
+      954.783,
+      484.988
+    ],
+    "shadow_requests": 1441.043,
+    "queries": 5
+  }
+}

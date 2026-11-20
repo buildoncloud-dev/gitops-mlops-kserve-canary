@@ -3,9 +3,9 @@
   "mismatches": 0,
   "max_abs_delta": 0.0,
   "lookup_ms": {
-    "mean": 2.089,
-    "p95": 4.777,
-    "max": 8.775
+    "mean": 1.216,
+    "p95": 1.444,
+    "max": 7.383
   },
   "consistent": true,
   "sample_mismatches": [],

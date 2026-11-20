@@ -5,15 +5,15 @@
     {
       "version": "4",
       "expected_pct": 10.0,
-      "actual_pct": 6.67,
-      "count": 20,
+      "actual_pct": 8.33,
+      "count": 25,
       "pass": true
     },
     {
       "version": "3",
       "expected_pct": 90.0,
-      "actual_pct": 93.33,
-      "count": 280,
+      "actual_pct": 91.67,
+      "count": 275,
       "pass": true
     }
   ],

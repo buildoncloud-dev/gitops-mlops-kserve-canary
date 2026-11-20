@@ -1,0 +1,55 @@
+flowchart LR
+  subgraph host["WSL2 host - Docker"]
+    subgraph compose["docker compose (model-registry)"]
+      PG[(Postgres<br/>MLflow backend)]
+      S3[(LocalStack S3<br/>artefacts)]
+      ML[MLflow 2.16.2<br/>registry + aliases]
+      RD[(Redis 7.4<br/>Feast online store)]
+    end
+    GEN[loadgen.py<br/>300 requests/stage]
+    VENV[".venv<br/>train + Feast CLI"]
+  end
+
+  subgraph kind["kind cluster (k8s 1.29.8)"]
+    subgraph cicd["argocd / gitea"]
+      GT[Gitea<br/>git remote]
+      AR[ArgoCD 2.12.3<br/>sync every 10s]
+    end
+    subgraph serving["ml-serving"]
+      R[churn-router<br/>canary + shadow mirror]
+      FS[churn-feature-service<br/>Feast SDK -> Redis]
+      SH[churn-shadow<br/>challenger v2]
+      subgraph kserve["KServe 0.13 / Knative 1.13"]
+        ISVC[InferenceService<br/>churn-predictor]
+        R1[Revision v1<br/>100% -> 90% -> 0%]
+        R2[Revision v2<br/>0% -> 10% -> 50% -> 100%]
+      end
+    end
+    subgraph obs["monitoring"]
+      PR[Prometheus 2.53]
+      GF[Grafana 11.1]
+    end
+    IG[Istio ingress gateway 1.21.3]
+  end
+
+  VENV -->|train v1/v2, register, aliases| ML
+  ML --> PG
+  ML --> S3
+  VENV -->|feast apply + materialize 1k rows| RD
+  CIT[promote.sh<br/>reads alias, commits manifest] -->|git push| GT
+  GT -->|pull| AR
+  AR -->|apply InferenceService| ISVC
+  ISVC --> R1
+  ISVC --> R2
+  GEN -->|Host: churn-predictor.ml-serving.example.com| IG
+  IG -->|traffic split| ISVC
+  R -->|primary| IG
+  R -.->|mirror 100%| SH
+  R -->|features| FS
+  FS --> RD
+  R1 --> FS
+  R2 --> FS
+  PR -->|scrape /metrics| R
+  PR -->|scrape /metrics| SH
+  GF --> PR
+  CIT -->|alias read| ML

@@ -6,14 +6,14 @@
   "ok": 200,
   "errors": 0,
   "error_rate": 0.0,
-  "wall_seconds": 1.73,
-  "rps": 115.89,
+  "wall_seconds": 2.27,
+  "rps": 87.97,
   "latency_ms": {
-    "mean": 66.63,
-    "p50": 65.62,
-    "p95": 86.71,
-    "p99": 100.29,
-    "max": 110.06
+    "mean": 89.73,
+    "p50": 89.89,
+    "p95": 114.89,
+    "p99": 130.1,
+    "max": 139.29
   },
   "by_version": {
     "3": 200
@@ -22,7 +22,7 @@
     "3": 1.0
   },
   "by_revision": {
-    "churn-predictor-predictor-00007": 200
+    "churn-predictor-predictor-00020": 200
   },
   "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-rollback.csv"
 }

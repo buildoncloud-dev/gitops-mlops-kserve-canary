@@ -1,0 +1,28 @@
+{
+  "label": "metrics",
+  "url": "http://localhost:30080",
+  "host": "router.ml-serving.example.com",
+  "requests": 80,
+  "ok": 80,
+  "errors": 0,
+  "error_rate": 0.0,
+  "wall_seconds": 0.9,
+  "rps": 89.33,
+  "latency_ms": {
+    "mean": 65.95,
+    "p50": 66.22,
+    "p95": 88.93,
+    "p99": 99.34,
+    "max": 107.45
+  },
+  "by_version": {
+    "3": 80
+  },
+  "share_by_version": {
+    "3": 1.0
+  },
+  "by_revision": {
+    "churn-predictor-predictor-00020": 80
+  },
+  "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-metrics.csv"
+}

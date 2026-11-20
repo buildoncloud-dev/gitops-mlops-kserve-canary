@@ -1,10 +1,10 @@
 {
   "scenario": "canary-50",
   "expected": "50% v4 / 50% v3 (+/-6pp)",
-  "actual": "v4=51.67% v3=48.33% over 300 requests",
+  "actual": "v4=47.0% v3=53.0% over 300 requests",
   "status": "PASS",
-  "started_at": "2026-11-20T17:55:25Z",
-  "ended_at": "2026-11-20T17:55:37+00:00",
+  "started_at": "2026-11-20T18:24:49Z",
+  "ended_at": "2026-11-20T18:25:01+00:00",
   "duration_s": 12.0,
   "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-50.log",
   "details": {
@@ -19,26 +19,26 @@
       "ok": 300,
       "errors": 0,
       "error_rate": 0,
-      "wall_seconds": 2.43,
-      "rps": 123.62,
+      "wall_seconds": 3.34,
+      "rps": 89.77,
       "latency_ms": {
-        "mean": 63.98,
-        "p50": 62.18,
-        "p95": 93.94,
-        "p99": 117.45,
-        "max": 131.77
+        "mean": 88.27,
+        "p50": 88.54,
+        "p95": 120.2,
+        "p99": 126.62,
+        "max": 172.67
       },
       "by_version": {
-        "3": 145,
-        "4": 155
+        "3": 159,
+        "4": 141
       },
       "share_by_version": {
-        "3": 0.4833,
-        "4": 0.5167
+        "3": 0.53,
+        "4": 0.47
       },
       "by_revision": {
-        "churn-predictor-predictor-00005": 145,
-        "churn-predictor-predictor-00006": 155
+        "churn-predictor-predictor-00018": 159,
+        "churn-predictor-predictor-00019": 141
       },
       "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-50.csv"
     },
@@ -49,15 +49,15 @@
         {
           "version": "4",
           "expected_pct": 50,
-          "actual_pct": 51.67,
-          "count": 155,
+          "actual_pct": 47,
+          "count": 141,
           "pass": true
         },
         {
           "version": "3",
           "expected_pct": 50,
-          "actual_pct": 48.33,
-          "count": 145,
+          "actual_pct": 53,
+          "count": 159,
           "pass": true
         }
       ],

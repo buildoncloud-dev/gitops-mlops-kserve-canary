@@ -6,14 +6,14 @@
   "ok": 300,
   "errors": 0,
   "error_rate": 0.0,
-  "wall_seconds": 3.14,
-  "rps": 95.53,
+  "wall_seconds": 3.46,
+  "rps": 86.77,
   "latency_ms": {
-    "mean": 82.11,
-    "p50": 82.83,
-    "p95": 93.37,
-    "p99": 102.65,
-    "max": 111.28
+    "mean": 91.32,
+    "p50": 89.91,
+    "p95": 120.37,
+    "p99": 130.75,
+    "max": 136.81
   },
   "by_version": {
     "4": 300
@@ -22,7 +22,7 @@
     "4": 1.0
   },
   "by_revision": {
-    "churn-predictor-predictor-00006": 300
+    "churn-predictor-predictor-00019": 300
   },
   "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-100.csv"
 }

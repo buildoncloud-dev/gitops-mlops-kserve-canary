@@ -3,10 +3,10 @@
   "expected": "all traffic back on v3 after git revert",
   "actual": "{\"expectations\":[{\"version\":\"3\",\"actual_pct\":100}],\"pass\":true}",
   "status": "PASS",
-  "started_at": "2026-11-20T17:55:57Z",
-  "ended_at": "2026-11-20T17:56:14+00:00",
+  "started_at": "2026-11-20T18:25:12Z",
+  "ended_at": "2026-11-20T18:25:29+00:00",
   "duration_s": 17.0,
-  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/rollback-20261120T175432Z.log",
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/rollback-20261120T182354Z.log",
   "details": {
     "model_version": "3",
     "split": {

@@ -1,0 +1,16 @@
+### histogram_quantile(0.95, sum by (le) (rate(router_request_duration_seconds_bucket[2m])))
+{} => 0.09150650418501301 @[1795199137.828]
+
+### sum(rate(router_requests_total{outcome!="ok"}[2m])) / clamp_min(sum(rate(router_requests_total[2m])), 0.0001)
+
+
+### router_shadow_agreement_ratio
+router_shadow_agreement_ratio{instance="churn-router.ml-serving.svc.cluster.local:8080", job="churn-router"} => 0.8702898550724638 @[1795199138.568]
+
+### sum by (model_version) (increase(router_requests_total{outcome="ok"}[2m]))
+{model_version="3"} => 954.7826086956521 @[1795199139.141]
+{model_version="4"} => 484.98784000000006 @[1795199139.141]
+
+### sum(increase(router_shadow_requests_total{outcome="ok"}[2m]))
+{} => 1441.0434782608695 @[1795199139.509]
+

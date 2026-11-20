@@ -1,11 +1,11 @@
 {
   "scenario": "canary-10",
   "expected": "10% v4 / 90% v3 (+/-6pp)",
-  "actual": "v4=6.67% v3=93.33% over 300 requests",
+  "actual": "v4=8.33% v3=91.67% over 300 requests",
   "status": "PASS",
-  "started_at": "2026-11-20T17:55:07Z",
-  "ended_at": "2026-11-20T17:55:25+00:00",
-  "duration_s": 18.0,
+  "started_at": "2026-11-20T18:24:30Z",
+  "ended_at": "2026-11-20T18:24:49+00:00",
+  "duration_s": 19.0,
   "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-10.log",
   "details": {
     "stage_percent": 10,
@@ -19,26 +19,26 @@
       "ok": 300,
       "errors": 0,
       "error_rate": 0,
-      "wall_seconds": 2.88,
-      "rps": 104.19,
+      "wall_seconds": 3.37,
+      "rps": 88.97,
       "latency_ms": {
-        "mean": 75.65,
-        "p50": 77.3,
-        "p95": 95.67,
-        "p99": 106.73,
-        "max": 133.44
+        "mean": 89.02,
+        "p50": 89.14,
+        "p95": 117.91,
+        "p99": 140.85,
+        "max": 171.68
       },
       "by_version": {
-        "4": 20,
-        "3": 280
+        "3": 275,
+        "4": 25
       },
       "share_by_version": {
-        "4": 0.0667,
-        "3": 0.9333
+        "3": 0.9167,
+        "4": 0.0833
       },
       "by_revision": {
-        "churn-predictor-predictor-00006": 20,
-        "churn-predictor-predictor-00005": 280
+        "churn-predictor-predictor-00018": 275,
+        "churn-predictor-predictor-00019": 25
       },
       "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-10.csv"
     },
@@ -49,15 +49,15 @@
         {
           "version": "4",
           "expected_pct": 10,
-          "actual_pct": 6.67,
-          "count": 20,
+          "actual_pct": 8.33,
+          "count": 25,
           "pass": true
         },
         {
           "version": "3",
           "expected_pct": 90,
-          "actual_pct": 93.33,
-          "count": 280,
+          "actual_pct": 91.67,
+          "count": 275,
           "pass": true
         }
       ],
