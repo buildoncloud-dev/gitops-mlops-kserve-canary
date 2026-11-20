@@ -1,0 +1,21 @@
+# Public route to the router through the Istio ingress gateway (host 30080).
+# The InferenceService itself is cluster-local (Knative route on the local gateway),
+# so the router is the single public entry point - which is also what the demo needs.
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: churn-router-public
+  namespace: ml-serving
+  labels:
+    app.kubernetes.io/part-of: churn-serving
+spec:
+  hosts:
+    - router.ml-serving.example.com
+  gateways:
+    - knative-serving/knative-ingress-gateway
+  http:
+    - route:
+        - destination:
+            host: churn-router.ml-serving.svc.cluster.local
+            port:
+              number: 8080

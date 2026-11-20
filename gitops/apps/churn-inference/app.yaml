@@ -124,10 +124,9 @@ spec:
           ports:
             - {name: http, containerPort: 8080}
           env:
-            # Knative/KServe host header: this is what makes Istio pick the
-            # canary-split VirtualService instead of a plain ClusterIP service.
-            - {name: PRIMARY_URL, value: http://istio-ingressgateway.istio-system.svc.cluster.local:80}
-            - {name: PRIMARY_HOST, value: churn-predictor.ml-serving.example.com}
+            # Knative binds the canary-split VirtualService to the cluster-local gateway\n            # and the ksvc cluster-local host, so the router speaks exactly that.
+            - {name: PRIMARY_URL, value: http://knative-local-gateway.istio-system.svc.cluster.local:80}
+            - {name: PRIMARY_HOST, value: churn-predictor-predictor.ml-serving.svc.cluster.local}
             - {name: SHADOW_URL, value: http://churn-shadow.ml-serving.svc.cluster.local:8080}
             - {name: MIRROR_ENABLED, value: "true"}
             - {name: SHADOW_WINDOW, value: "200"}
