@@ -1,16 +1,16 @@
 {
   "scenario": "canary-10",
-  "expected": "10% v4 / 90% v3 (+/-6pp)",
-  "actual": "v4=8.33% v3=91.67% over 300 requests",
+  "expected": "10% v8 / 90% v7 (+/-6pp)",
+  "actual": "v8=9.0% v7=91.0% over 300 requests",
   "status": "PASS",
-  "started_at": "2026-11-20T18:24:30Z",
-  "ended_at": "2026-11-20T18:24:49+00:00",
-  "duration_s": 19.0,
+  "started_at": "2026-11-20T18:33:13Z",
+  "ended_at": "2026-11-20T18:33:30+00:00",
+  "duration_s": 17.0,
   "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-10.log",
   "details": {
     "stage_percent": 10,
-    "stable_version": "3",
-    "challenger_version": "4",
+    "stable_version": "7",
+    "challenger_version": "8",
     "traffic": {
       "label": "canary-10",
       "url": "http://localhost:30080",
@@ -19,26 +19,26 @@
       "ok": 300,
       "errors": 0,
       "error_rate": 0,
-      "wall_seconds": 3.37,
-      "rps": 88.97,
+      "wall_seconds": 3.53,
+      "rps": 84.92,
       "latency_ms": {
-        "mean": 89.02,
-        "p50": 89.14,
-        "p95": 117.91,
-        "p99": 140.85,
-        "max": 171.68
+        "mean": 93.44,
+        "p50": 93.23,
+        "p95": 119.56,
+        "p99": 137.92,
+        "max": 154.53
       },
       "by_version": {
-        "3": 275,
-        "4": 25
+        "7": 273,
+        "8": 27
       },
       "share_by_version": {
-        "3": 0.9167,
-        "4": 0.0833
+        "7": 0.91,
+        "8": 0.09
       },
       "by_revision": {
-        "churn-predictor-predictor-00018": 275,
-        "churn-predictor-predictor-00019": 25
+        "churn-predictor-predictor-00021": 273,
+        "churn-predictor-predictor-00022": 27
       },
       "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-10.csv"
     },
@@ -47,17 +47,17 @@
       "tolerance_pp": 6,
       "expectations": [
         {
-          "version": "4",
+          "version": "8",
           "expected_pct": 10,
-          "actual_pct": 8.33,
-          "count": 25,
+          "actual_pct": 9,
+          "count": 27,
           "pass": true
         },
         {
-          "version": "3",
+          "version": "7",
           "expected_pct": 90,
-          "actual_pct": 91.67,
-          "count": 275,
+          "actual_pct": 91,
+          "count": 273,
           "pass": true
         }
       ],

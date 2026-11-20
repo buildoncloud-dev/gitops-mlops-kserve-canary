@@ -3,7 +3,7 @@
   "tolerance_pp": 6.0,
   "expectations": [
     {
-      "version": "4",
+      "version": "8",
       "expected_pct": 100.0,
       "actual_pct": 100.0,
       "count": 300,

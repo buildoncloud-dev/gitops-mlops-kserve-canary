@@ -1,20 +1,20 @@
 {
   "scenario": "promotion-10",
-  "expected": "InferenceService v4 at 10% canary (Git -> ArgoCD -> KServe)",
-  "actual": "git da3faa86 synced in 9s; revision ready in 1s; traffic: churn-predictor-predictor-00019=10% churn-predictor-predictor-00018=90% ",
+  "expected": "InferenceService v8 at 10% canary (Git -> ArgoCD -> KServe)",
+  "actual": "git 908aa481 synced in 9s; revision ready in 1s; traffic: churn-predictor-predictor-00022=10% churn-predictor-predictor-00021=90% ",
   "status": "PASS",
-  "started_at": "2026-11-20T18:24:32Z",
-  "ended_at": "2026-11-20T18:24:44+00:00",
+  "started_at": "2026-11-20T18:33:13Z",
+  "ended_at": "2026-11-20T18:33:25+00:00",
   "duration_s": 12.0,
   "log": "",
   "details": {
-    "model_version": "4",
+    "model_version": "8",
     "canary_percent": 10,
-    "commit": "da3faa86cd1102bf16e61f8f3690af5e197dfdc8",
+    "commit": "908aa481a110d40b9c7cd415fd6eb7206abda1fb",
     "push_seconds": 2,
     "argocd_sync_seconds": 9,
     "revision_ready_seconds": 1,
-    "manifest_before": "{\"model_version\": \"4\", \"canary_percent\": 10}",
-    "knative_traffic": "churn-predictor-predictor-00019=10% churn-predictor-predictor-00018=90% "
+    "manifest_before": "{\"model_version\": \"8\", \"canary_percent\": 10}",
+    "knative_traffic": "churn-predictor-predictor-00022=10% churn-predictor-predictor-00021=90% "
   }
 }

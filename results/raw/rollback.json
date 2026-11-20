@@ -1,20 +1,20 @@
 {
   "scenario": "rollback",
-  "expected": "all traffic back on v3 after git revert",
-  "actual": "{\"expectations\":[{\"version\":\"3\",\"actual_pct\":100}],\"pass\":true}",
+  "expected": "all traffic back on v7 after git revert",
+  "actual": "{\"expectations\":[{\"version\":\"7\",\"actual_pct\":100}],\"pass\":true}",
   "status": "PASS",
-  "started_at": "2026-11-20T18:25:12Z",
-  "ended_at": "2026-11-20T18:25:29+00:00",
-  "duration_s": 17.0,
-  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/rollback-20261120T182354Z.log",
+  "started_at": "2026-11-20T18:33:53Z",
+  "ended_at": "2026-11-20T18:34:09+00:00",
+  "duration_s": 16.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/rollback-20261120T183230Z.log",
   "details": {
-    "model_version": "3",
+    "model_version": "7",
     "split": {
       "samples": 200,
       "tolerance_pp": 0.5,
       "expectations": [
         {
-          "version": "3",
+          "version": "7",
           "expected_pct": 100,
           "actual_pct": 100,
           "count": 200,

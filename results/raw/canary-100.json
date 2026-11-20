@@ -1,16 +1,16 @@
 {
   "scenario": "canary-100",
-  "expected": "100% v4",
-  "actual": "v4=100.0% over 300 requests",
+  "expected": "100% v8",
+  "actual": "v8=100.0% over 300 requests",
   "status": "PASS",
-  "started_at": "2026-11-20T18:25:01Z",
-  "ended_at": "2026-11-20T18:25:12+00:00",
-  "duration_s": 11.0,
+  "started_at": "2026-11-20T18:33:43Z",
+  "ended_at": "2026-11-20T18:33:53+00:00",
+  "duration_s": 10.0,
   "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/traffic-canary-100.log",
   "details": {
     "stage_percent": 100,
-    "stable_version": "3",
-    "challenger_version": "4",
+    "stable_version": "7",
+    "challenger_version": "8",
     "traffic": {
       "label": "canary-100",
       "url": "http://localhost:30080",
@@ -19,23 +19,23 @@
       "ok": 300,
       "errors": 0,
       "error_rate": 0,
-      "wall_seconds": 3.46,
-      "rps": 86.77,
+      "wall_seconds": 3.54,
+      "rps": 84.81,
       "latency_ms": {
-        "mean": 91.32,
-        "p50": 89.91,
-        "p95": 120.37,
-        "p99": 130.75,
-        "max": 136.81
+        "mean": 93.16,
+        "p50": 92.51,
+        "p95": 122.94,
+        "p99": 135.88,
+        "max": 163.4
       },
       "by_version": {
-        "4": 300
+        "8": 300
       },
       "share_by_version": {
-        "4": 1
+        "8": 1
       },
       "by_revision": {
-        "churn-predictor-predictor-00019": 300
+        "churn-predictor-predictor-00022": 300
       },
       "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-canary-100.csv"
     },
@@ -44,7 +44,7 @@
       "tolerance_pp": 6,
       "expectations": [
         {
-          "version": "4",
+          "version": "8",
           "expected_pct": 100,
           "actual_pct": 100,
           "count": 300,

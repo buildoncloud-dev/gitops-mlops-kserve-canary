@@ -1,15 +1,15 @@
 {
   "scenario": "registry-aliases",
   "expected": "MLflow model with Production and Staging aliases on distinct versions",
-  "actual": "versions=[4] Production=v3 Staging=v4",
+  "actual": "versions=[8] Production=v7 Staging=v8",
   "status": "PASS",
-  "started_at": "2026-11-20T18:23:59Z",
-  "ended_at": "2026-11-20T18:24:00+00:00",
-  "duration_s": 1.0,
-  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/registry-aliases-20261120T182354Z.log",
+  "started_at": "2026-11-20T18:32:44Z",
+  "ended_at": "2026-11-20T18:32:44+00:00",
+  "duration_s": 0.0,
+  "log": "/home/purplesir/work/gitops-mlops-kserve-canary/results/logs/registry-aliases-20261120T183230Z.log",
   "details": {
-    "production": "3",
-    "staging": "4",
-    "versions": "4"
+    "production": "7",
+    "staging": "8",
+    "versions": "8"
   }
 }

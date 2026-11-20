@@ -264,6 +264,7 @@ for stage in canary-10 canary-50 canary-100; do
 done
 run rollback
 run metrics
+run up-noop
 
 # report before exiting so a failed run still leaves evidence
 "${PY}" "${ROOT}/scripts/report.py" > "${LOG_DIR}/report-${RUN_TAG}.log" 2>&1 || true

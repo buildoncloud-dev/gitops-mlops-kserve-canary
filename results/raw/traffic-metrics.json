@@ -6,23 +6,23 @@
   "ok": 80,
   "errors": 0,
   "error_rate": 0.0,
-  "wall_seconds": 0.9,
-  "rps": 89.33,
+  "wall_seconds": 1.04,
+  "rps": 77.26,
   "latency_ms": {
-    "mean": 65.95,
-    "p50": 66.22,
-    "p95": 88.93,
-    "p99": 99.34,
-    "max": 107.45
+    "mean": 75.15,
+    "p50": 74.85,
+    "p95": 100.44,
+    "p99": 102.38,
+    "max": 106.55
   },
   "by_version": {
-    "3": 80
+    "7": 80
   },
   "share_by_version": {
-    "3": 1.0
+    "7": 1.0
   },
   "by_revision": {
-    "churn-predictor-predictor-00020": 80
+    "churn-predictor-predictor-00023": 80
   },
   "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-metrics.csv"
 }

@@ -93,10 +93,23 @@ with the budget each phase is allowed to spend.
 
 ## Measured results
 
-Generated from `results/summary.json` by `make report` (run date, tool versions,
-per-scenario pass/fail and the timing table live there). Highlights from the last
-run are quoted verbatim in `results/summary.md`; the README intentionally does
-not repeat numbers that would rot.
+Last run: 2026-11-20, `make test` → **14/14 scenarios passed in 114s** on a warm
+stack. Numbers below are copied from `results/summary.json` (regenerate with
+`make report`).
+
+| what | measured |
+|---|---|
+| cold/warm `make up` | **143s** total (cluster+seed 98s, images 11s, GitOps bootstrap 27s, deploy 6s) |
+| re-running `make up` on a healthy stack | **2s** (no-op, `up-noop`) |
+| canary traffic share, 300 requests/stage | 10% stage **9.0 / 91.0**, 50% stage **46.0 / 54.0**, 100% stage **100%** |
+| GitOps latency | git push → ArgoCD Synced **4–9s**, → new revision Ready **0–1s** |
+| shadow (v7 vs v8, 200 requests) | **200 comparisons**, label agreement **0.815**, PSI **0.455**, p95 \|Δp\| **0.400** |
+| Prometheus SLIs | p95 latency **0.0908s**, error ratio **0**, shadow agreement **0.880** |
+| model quality (200-row holdout) | v1 (8 features) AUC **0.6647**; v2 (12 features) AUC **0.7532** |
+| Feast online vs offline | 50 entities, **0 mismatches**, mean lookup **1.2ms** |
+
+Full tables (scenario-by-scenario expected/actual/duration, per-phase timing with
+budgets, charts) are in `results/summary.md`.
 
 ## Layout
 

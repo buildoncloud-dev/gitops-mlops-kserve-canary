@@ -6,23 +6,23 @@
   "ok": 200,
   "errors": 0,
   "error_rate": 0.0,
-  "wall_seconds": 2.76,
-  "rps": 72.34,
+  "wall_seconds": 2.53,
+  "rps": 79.17,
   "latency_ms": {
-    "mean": 82.33,
-    "p50": 80.79,
-    "p95": 110.69,
-    "p99": 122.01,
-    "max": 135.29
+    "mean": 75.15,
+    "p50": 75.02,
+    "p95": 100.91,
+    "p99": 113.82,
+    "max": 118.24
   },
   "by_version": {
-    "3": 200
+    "7": 200
   },
   "share_by_version": {
-    "3": 1.0
+    "7": 1.0
   },
   "by_revision": {
-    "churn-predictor-predictor-00018": 200
+    "churn-predictor-predictor-00021": 200
   },
   "csv": "/home/purplesir/work/gitops-mlops-kserve-canary/results/metrics/traffic-shadow.csv"
 }

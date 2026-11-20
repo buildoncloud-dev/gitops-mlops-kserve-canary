@@ -3,17 +3,17 @@
   "tolerance_pp": 6.0,
   "expectations": [
     {
-      "version": "4",
+      "version": "8",
       "expected_pct": 50.0,
-      "actual_pct": 47.0,
-      "count": 141,
+      "actual_pct": 46.0,
+      "count": 138,
       "pass": true
     },
     {
-      "version": "3",
+      "version": "7",
       "expected_pct": 50.0,
-      "actual_pct": 53.0,
-      "count": 159,
+      "actual_pct": 54.0,
+      "count": 162,
       "pass": true
     }
   ],
