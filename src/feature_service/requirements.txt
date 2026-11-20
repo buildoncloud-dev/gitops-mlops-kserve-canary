@@ -1,4 +1,10 @@
+# Pinned to match the host venv (feast 0.40 works with pyarrow 17 + numpy 1.26).
+# Not pinning numpy lets pip resolve numpy 2.x, which pyarrow>=18 requires but
+# pandas 2.2 wheels in this base image do not provide consistently.
 fastapi==0.114.2
 uvicorn==0.30.6
 feast[redis]==0.40.0
+pyarrow==17.0.0
+numpy==1.26.4
+pandas==2.2.2
 prometheus-client==0.20.0

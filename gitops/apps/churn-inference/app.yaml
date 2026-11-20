@@ -26,7 +26,7 @@ spec:
     spec:
       containers:
         - name: feature-service
-          image: localhost:5001/churn/churn-feature-service:1.0.1
+          image: localhost:5001/churn/churn-feature-service:1.0.2
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}
@@ -74,7 +74,7 @@ spec:
     spec:
       containers:
         - name: shadow
-          image: localhost:5001/churn/churn-predictor:1.0.1
+          image: localhost:5001/churn/churn-predictor:1.0.2
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}
@@ -119,7 +119,7 @@ spec:
     spec:
       containers:
         - name: router
-          image: localhost:5001/churn/churn-router:1.0.1
+          image: localhost:5001/churn/churn-router:1.0.2
           imagePullPolicy: IfNotPresent
           ports:
             - {name: http, containerPort: 8080}

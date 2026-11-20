@@ -18,7 +18,7 @@ spec:
     canaryTrafficPercent: 0
     containers:
       - name: kserve-container
-        image: localhost:5001/churn/churn-predictor:1.0.1
+        image: localhost:5001/churn/churn-predictor:1.0.2
         imagePullPolicy: IfNotPresent
         ports:
           - containerPort: 8080
