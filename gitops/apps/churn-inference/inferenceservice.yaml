@@ -15,7 +15,7 @@ spec:
   predictor:
     # POC rule: never pay the scale-from-zero penalty during a verification run.
     minReplicas: 1
-    canaryTrafficPercent: 50
+    canaryTrafficPercent: 100
     containers:
       - name: kserve-container
         image: localhost:5001/churn/churn-predictor:1.0.3
