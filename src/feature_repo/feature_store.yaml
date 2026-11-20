@@ -1,0 +1,11 @@
+# Host-side feature repo (training + materialisation run in .venv on the host).
+# The in-cluster copy of this file is feature_store.k8s.yaml.
+project: churn_poc
+registry: registry.db
+provider: local
+entity_key_serialization_version: 2
+offline_store:
+  type: file
+online_store:
+  type: redis
+  connection_string: "localhost:6379"

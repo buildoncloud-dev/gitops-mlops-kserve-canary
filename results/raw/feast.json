@@ -1,0 +1,13 @@
+{
+  "checked_entities": 50,
+  "mismatches": 0,
+  "max_abs_delta": 0.0,
+  "lookup_ms": {
+    "mean": 1.267,
+    "p95": 1.665,
+    "max": 8.644
+  },
+  "consistent": true,
+  "sample_mismatches": [],
+  "offline_parquet": "/home/purplesir/work/gitops-mlops-kserve-canary/src/feature_repo/data/churn_features.parquet"
+}

@@ -1,0 +1,25 @@
+# --- secrets / local state ---
+.env
+.cache/
+.cluster/
+.venv
+src/feature_repo/registry.db
+src/feature_repo/data/*.parquet
+src/feature_repo/data/feature_store_demo.db
+src/feature_repo/materialized_state.db
+
+# --- python ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# --- build artefacts ---
+*.log
+results/tmp/
+results/terminal/*.cast
+
+# --- misc ---
+.DS_Store
+Thumbs.db

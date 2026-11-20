@@ -1,0 +1,14 @@
+# Pinned tooling for the repo's Python side (training, Feast, evidence, charts).
+# Installed into .venv by scripts/venv.sh. Python 3.10 (WSL2 Ubuntu 22.04).
+pytest==8.3.2
+pytest-timeout==2.3.1
+pyyaml==6.0.2
+requests==2.32.3
+numpy==1.26.4
+pandas==2.2.2
+pyarrow==17.0.0
+scikit-learn==1.5.1
+joblib==1.4.2
+matplotlib==3.9.2
+mlflow-skinny==2.16.2
+feast[redis]==0.40.0

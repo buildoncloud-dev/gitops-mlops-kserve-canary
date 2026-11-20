@@ -1,0 +1,73 @@
+# In-cluster git remote for ArgoCD (local substitute for GitHub).
+# SQLite + emptyDir: the repo is re-bootstrapped idempotently by scripts/gitops-bootstrap.sh,
+# so a pod restart is recoverable and the POC needs no StorageClass.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: gitea
+  labels: {app: gitea}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: gitea}
+  template:
+    metadata:
+      labels: {app: gitea}
+    spec:
+      securityContext:
+        # The s6 init in the official image needs root; the gitea CLI is invoked
+        # with GITEA_I_AM_BEING_UNSAFE_RUNNING_AS_ROOT=true from the bootstrap script.
+        fsGroup: 1000
+      containers:
+        - name: gitea
+          image: docker.io/gitea/gitea:1.22.3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 3000}
+            - {name: ssh, containerPort: 22}
+          env:
+            - {name: GITEA__database__DB_TYPE, value: sqlite3}
+            - {name: GITEA__server__DOMAIN, value: gitea.gitea.svc.cluster.local}
+            - {name: GITEA__server__ROOT_URL, value: "http://gitea.gitea.svc.cluster.local:3000/"}
+            - {name: GITEA__server__HTTP_PORT, value: "3000"}
+            - {name: GITEA__server__DISABLE_SSH, value: "true"}
+            - {name: GITEA__security__INSTALL_LOCK, value: "true"}
+            - {name: GITEA__service__DISABLE_REGISTRATION, value: "true"}
+            - {name: GITEA__actions__ENABLED, value: "false"}
+            - {name: GITEA__log__LEVEL, value: "warn"}
+          readinessProbe:
+            httpGet: {path: /api/healthz, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: {path: /api/healthz, port: http}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          emptyDir: {sizeLimit: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea
+  namespace: gitea
+spec:
+  type: NodePort
+  selector: {app: gitea}
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      nodePort: 30030

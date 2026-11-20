@@ -1,0 +1,157 @@
+# Namespace + feature-service + router + shadow challenger.
+# The canary split itself lives in inferenceservice.yaml (KServe revision traffic).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ml-serving
+  labels:
+    app.kubernetes.io/part-of: churn-serving
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churn-feature-service
+  namespace: ml-serving
+  labels: {app: churn-feature-service}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: churn-feature-service}
+  template:
+    metadata:
+      labels: {app: churn-feature-service}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: feature-service
+          image: localhost:5001/churn/churn-feature-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: FEAST_REPO_PATH, value: /app/feature_repo}
+            - {name: FEAST_USAGE, value: "False"}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 3
+            failureThreshold: 20
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: churn-feature-service
+  namespace: ml-serving
+spec:
+  selector: {app: churn-feature-service}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+# The challenger, mirrored by the router. A plain Deployment (not an
+# InferenceService) so shadow traffic never touches the canary split.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churn-shadow
+  namespace: ml-serving
+  labels: {app: churn-shadow}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: churn-shadow}
+  template:
+    metadata:
+      labels: {app: churn-shadow}
+    spec:
+      containers:
+        - name: shadow
+          image: localhost:5001/churn/churn-predictor:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: MODEL_NAME, value: churn-classifier}
+            # Always the challenger: shadow traffic is how v2 is evaluated before promotion.
+            - {name: MODEL_VERSION, value: "alias:Staging"}
+            - {name: MLFLOW_TRACKING_URI, value: http://mlflow.model-registry.svc.cluster.local:5000}
+            - {name: FEATURE_SERVICE_URL, value: http://churn-feature-service.ml-serving.svc.cluster.local:8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 3
+            failureThreshold: 20
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: churn-shadow
+  namespace: ml-serving
+spec:
+  selector: {app: churn-shadow}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: churn-router
+  namespace: ml-serving
+  labels: {app: churn-router}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: churn-router}
+  template:
+    metadata:
+      labels: {app: churn-router}
+    spec:
+      containers:
+        - name: router
+          image: localhost:5001/churn/churn-router:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            # Knative/KServe host header: this is what makes Istio pick the
+            # canary-split VirtualService instead of a plain ClusterIP service.
+            - {name: PRIMARY_URL, value: http://istio-ingressgateway.istio-system.svc.cluster.local:80}
+            - {name: PRIMARY_HOST, value: churn-predictor.ml-serving.example.com}
+            - {name: SHADOW_URL, value: http://churn-shadow.ml-serving.svc.cluster.local:8080}
+            - {name: MIRROR_ENABLED, value: "true"}
+            - {name: SHADOW_WINDOW, value: "200"}
+            - {name: SHADOW_LOG, value: /var/log/shadow/shadow.jsonl}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 384Mi}
+          volumeMounts:
+            - {name: shadow-log, mountPath: /var/log/shadow}
+      volumes:
+        - name: shadow-log
+          emptyDir: {sizeLimit: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: churn-router
+  namespace: ml-serving
+  labels: {app: churn-router}
+spec:
+  selector: {app: churn-router}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}

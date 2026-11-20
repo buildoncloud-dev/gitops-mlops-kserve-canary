@@ -1,0 +1,94 @@
+# Services with no selector + EndpointSlices pointing at the Docker host.
+# This is the one place that depends on where the compose stack actually lives;
+# everything in-cluster talks to mlflow.model-registry.svc / redis / s3 by DNS.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: model-registry
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: model-registry
+spec:
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: mlflow-bridge
+  namespace: model-registry
+  labels:
+    kubernetes.io/service-name: mlflow
+addressType: IPv4
+ports:
+  - name: http
+    port: 5000
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "${HOST_GATEWAY}"
+    conditions:
+      ready: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: model-registry
+spec:
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: redis-bridge
+  namespace: model-registry
+  labels:
+    kubernetes.io/service-name: redis
+addressType: IPv4
+ports:
+  - name: redis
+    port: 6379
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "${HOST_GATEWAY}"
+    conditions:
+      ready: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: s3
+  namespace: model-registry
+spec:
+  ports:
+    - name: http
+      port: 4566
+      targetPort: 4566
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: s3-bridge
+  namespace: model-registry
+  labels:
+    kubernetes.io/service-name: s3
+addressType: IPv4
+ports:
+  - name: http
+    port: 4566
+    protocol: TCP
+endpoints:
+  - addresses:
+      - "${HOST_GATEWAY}"
+    conditions:
+      ready: true

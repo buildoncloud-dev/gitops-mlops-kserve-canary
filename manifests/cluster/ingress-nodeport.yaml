@@ -1,0 +1,20 @@
+# The helm "gateway" chart creates a ClusterIP service for in-cluster traffic.
+# This extra NodePort is what kind maps to the WSL host (hostPort 30080), so the
+# demo/LoadGen can reach Istio -> Knative -> KServe without port-forwarding.
+apiVersion: v1
+kind: Service
+metadata:
+  name: istio-ingressgateway-nodeport
+  namespace: istio-system
+  labels:
+    app: istio-ingressgateway
+spec:
+  type: NodePort
+  selector:
+    istio: ingressgateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30080
+      protocol: TCP

@@ -1,0 +1,31 @@
+# ArgoCD Application: the cluster pulls gitops/apps/churn-inference from Gitea.
+# Automated sync + 10s reconciliation (argocd-cm) keeps the loop short enough for
+# a demo without ever waiting for the 3-minute default poll.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: churn-serving
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: http://gitea.gitea.svc.cluster.local:3000/mlops/gitops-mlops-kserve-canary.git
+    targetRevision: main
+    path: gitops/apps/churn-inference
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ml-serving
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 3s
+        factor: 2
+        maxDuration: 20s

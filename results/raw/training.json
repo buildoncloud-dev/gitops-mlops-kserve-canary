@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-11-20T17:05:10+00:00",
+  "dataset": {
+    "path": "src/feature_repo/data/churn_features.parquet",
+    "rows": 1000,
+    "features": 12,
+    "churn_rate": 0.309,
+    "sha256": "90d35a46a32723eb1d4d8aad47c56277f36c411e6aa67f31d8184fa33f59a7ce"
+  },
+  "versions": [
+    {
+      "version_tag": "v1",
+      "feature_set": [
+        "tenure_months",
+        "monthly_charges",
+        "total_charges",
+        "num_support_tickets",
+        "avg_monthly_usage_gb",
+        "contract_type",
+        "payment_method_risk",
+        "days_since_last_login"
+      ],
+      "metrics": {
+        "roc_auc": 0.6647,
+        "accuracy": 0.675,
+        "f1": 0.2353,
+        "precision": 0.4348,
+        "recall": 0.1613,
+        "features": 8
+      },
+      "version": 3,
+      "run_id": "fae64772c4714ccf93aa69ea20f8a42f",
+      "alias": "Production"
+    },
+    {
+      "version_tag": "v2",
+      "feature_set": [
+        "tenure_months",
+        "monthly_charges",
+        "total_charges",
+        "num_support_tickets",
+        "avg_monthly_usage_gb",
+        "contract_type",
+        "payment_method_risk",
+        "days_since_last_login",
+        "payment_failures_90d",
+        "avg_days_between_logins",
+        "discount_pct",
+        "support_ticket_growth"
+      ],
+      "metrics": {
+        "roc_auc": 0.7532,
+        "accuracy": 0.73,
+        "f1": 0.4375,
+        "precision": 0.6176,
+        "recall": 0.3387,
+        "features": 12
+      },
+      "version": 4,
+      "run_id": "2ea77979b5f945e6a0a03f09d9ff1177",
+      "alias": "Staging"
+    }
+  ],
+  "model_name": "churn-classifier",
+  "tracking_uri": "http://localhost:5000"
+}

@@ -1,0 +1,33 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ${KIND_CLUSTER}
+# Single control-plane node: the POC fits in ~6 GB of the 16 GB budget.
+# NodePorts are pinned so the WSL host can reach Gitea / the Istio gateway /
+# Grafana without port-forwards (extraPortMappings 1:1 with the NodePorts).
+nodes:
+  - role: control-plane
+    image: ${KIND_NODE_IMAGE}
+    labels:
+      ingress-ready: "true"
+    extraPortMappings:
+      - containerPort: ${INGRESS_NODE_PORT}
+        hostPort: ${INGRESS_NODE_PORT}
+        protocol: TCP
+      - containerPort: ${GITEA_NODE_PORT}
+        hostPort: ${GITEA_NODE_PORT}
+        protocol: TCP
+      - containerPort: ${GRAFANA_NODE_PORT}
+        hostPort: ${GRAFANA_NODE_PORT}
+        protocol: TCP
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+containerdConfigPatches:
+  # Local registry: push from the host to localhost:${REGISTRY_PORT}, nodes pull
+  # the same reference through this mirror. No "latest" tags anywhere.
+  - |-
+    [plugins."io.containerd.grpc.v1.cri".registry.mirrors."localhost:${REGISTRY_PORT}"]
+      endpoint = ["http://${REGISTRY_NAME}:5000"]

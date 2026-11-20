@@ -1,0 +1,4 @@
+fastapi==0.114.2
+uvicorn==0.30.6
+feast[redis]==0.40.0
+prometheus-client==0.20.0

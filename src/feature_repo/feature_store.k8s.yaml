@@ -1,0 +1,12 @@
+# In-cluster feature repo (baked into the feature-service image as
+# /app/feature_repo/feature_store.yaml). Same project/registry, Redis pointed at
+# the EndpointSlice bridge that fronts the compose Redis.
+project: churn_poc
+registry: registry.db
+provider: local
+entity_key_serialization_version: 2
+offline_store:
+  type: file
+online_store:
+  type: redis
+  connection_string: "redis.model-registry.svc.cluster.local:6379"
