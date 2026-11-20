@@ -84,5 +84,8 @@ logs: ## Tail the most recent scenario log
 clean: ## Delete the kind cluster + compose stack, keep results/
 	@bash scripts/clean.sh
 
+clean-temp: ## Remove cluster, volumes, images, venv and caches - keep results/
+	@bash scripts/clean.sh --keep-results
+
 clean-all: ## clean + delete results/, .venv, .cache, local images
 	@bash scripts/clean.sh --all
